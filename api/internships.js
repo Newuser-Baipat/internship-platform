@@ -24,7 +24,7 @@ const fail = (res, status, code, message) => send(res, status, { error: true, co
 const id = () => crypto.randomUUID();
 
 async function load() {
-  if (remotePartial || (process.env.VERCEL && !remoteConfigured)) {
+  if (!remoteConfigured && (remotePartial || process.env.VERCEL)) {
     const error = new Error('SUPABASE_NOT_CONFIGURED'); error.code = 'SUPABASE_NOT_CONFIGURED'; throw error;
   }
   if (remoteConfigured) {
