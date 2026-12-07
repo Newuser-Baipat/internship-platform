@@ -1,0 +1,8 @@
+{
+  "name": "internship-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Thai internship discovery portal for students and employers",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" }
+}
