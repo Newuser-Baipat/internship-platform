@@ -27,7 +27,7 @@
     company:[['home','⌂','ภาพรวมบริษัท'],['post','＋','ประกาศรับสมัคร'],['candidates','♙','ผู้สมัคร'],['interviews','◷','ตารางสัมภาษณ์'],['company','▣','โปรไฟล์บริษัท']],
     admin:[['home','▦','ภาพรวมระบบ'],['companies','▣','จัดการบริษัท'],['students','♙','จัดการนักศึกษา'],['moderation','⚑','ตรวจประกาศ'],['reports','▤','รายงานระบบ']]
   };
-  const headings = { home:'หน้าหลัก', jobs:'หาที่ฝึกงาน', saved:'งานที่บันทึก', applications:'ใบสมัครของฉัน', profile:'โปรไฟล์', prep:'เตรียมตัวสมัคร', post:'ประกาศรับสมัคร', candidates:'ผู้สมัคร', interviews:'ตารางสัมภาษณ์', company:'โปรไฟล์บริษัท', companies:'จัดการบริษัท', students:'จัดการนักศึกษา', moderation:'ตรวจประกาศ', reports:'รายงานระบบ' };
+  const headings = { home:'หน้าหลัก', auth:'เข้าสู่ระบบ / สมัคร', jobs:'หาที่ฝึกงาน', saved:'งานที่บันทึก', applications:'ใบสมัครของฉัน', profile:'โปรไฟล์', prep:'เตรียมตัวสมัคร', post:'ประกาศรับสมัคร', candidates:'ผู้สมัคร', interviews:'ตารางสัมภาษณ์', company:'โปรไฟล์บริษัท', companies:'จัดการบริษัท', students:'จัดการนักศึกษา', moderation:'ตรวจประกาศ', reports:'รายงานระบบ' };
   const setNav = () => {
     document.querySelector('#nav').innerHTML = menu[role].map(([key, icon, label]) => `<button class="${page===key?'active':''}" onclick="navigate('${key}')"><span class="ico">${icon}</span>${label}${key==='applications'&&state.applications.length?`<span class="count">${state.applications.length}</span>`:''}</button>`).join('');
     const user = document.querySelector('.user');
@@ -94,6 +94,7 @@
     return `${shellHeader('รายงานระบบ','ส่งออกข้อมูลที่มีอยู่ในระบบ')}<section class="panel"><p>รายงานประกอบด้วยบริษัท นักศึกษา ประกาศงาน และใบสมัคร</p><a class="btn primary" href="${apiPath}?action=admin-reports-csv">ดาวน์โหลด CSV</a></section>`;
   };
   const content = () => {
+    if(page==='auth') return authPage();
     if(role==='admin') return page==='companies'||page==='students'||page==='moderation'||page==='reports'?adminList(page):adminHome();
     if(role==='company') return page==='post'?postPage():page==='candidates'?applicantsPage(false):page==='interviews'?applicantsPage(true):page==='company'?companyProfile():companyHomePage();
     if(page==='jobs') return jobsPage(); if(page==='profile') return profilePage(); if(page==='applications') return applicationsPage(); if(page==='saved') return savedPage(); if(page==='apply') return applyPage();
@@ -111,7 +112,7 @@
   window.navigate = async next => { page=next; if(role==='student'&&state.student&&(next==='applications'||next==='saved'||next==='profile'))await reloadStudent(); if(role==='company'&&state.company)await reloadCompany(); if(role==='admin'&&state.admin)await reloadAdmin(); render(); scrollTo({top:0,behavior:'smooth'}); };
   window.setRole = async next => { if(role!==next)clearRoleState(); role=next; page='home'; await refresh(); };
   window.go = window.navigate;
-  window.openAuth = r => { if(role!==r)clearRoleState(); state.authRole=r; state.authMode='login'; role=r; page='home'; render(); };
+  window.openAuth = r => { if(role!==r)clearRoleState(); state.authRole=r; state.authMode='login'; role=r; page='auth'; render(); };
   window.setAuthMode = mode => { state.authMode=mode; render(); };
   window.setJobFilter = (key,value) => { state[key]=value; if(key==='query'){const y=window.scrollY;render();document.querySelector('.filters input')?.focus();window.scrollTo(0,y);}else render(); };
   window.submitAuth = async event => { event.preventDefault(); const f=event.currentTarget, values=Object.fromEntries(new FormData(f)), msg=document.querySelector('#auth-message'); msg.textContent='กำลังตรวจสอบ…'; try {
