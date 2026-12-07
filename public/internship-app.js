@@ -105,18 +105,19 @@
   async function reloadCompany() { try { state.workspace=await request('company'); state.company=state.workspace.company; } catch { state.workspace=null; state.company=null; } }
   async function reloadAdmin() { try { state.adminData=await request('admin-dashboard'); state.admin=true; } catch { state.adminData=null; state.admin=false; } }
   async function reloadPosts() { try { state.posts=(await request('list')).posts||[]; } catch { state.posts=[]; } }
-  async function refresh() { await reloadPosts(); if(role==='student')await reloadStudent(); if(role==='company')await reloadCompany(); if(role==='admin')await reloadAdmin(); render(); }
+  const clearRoleState = () => { state.student=null;state.company=null;state.admin=false;state.workspace=null;state.adminData=null;state.savedPosts=[];state.applications=[]; };
+  async function refresh() { await reloadPosts(); if(role==='student'&&state.student)await reloadStudent(); if(role==='company'&&state.company)await reloadCompany(); if(role==='admin'&&state.admin)await reloadAdmin(); render(); }
   window.render=render;
-  window.navigate = async next => { page=next; if(role==='student'&&(next==='applications'||next==='saved'||next==='profile'))await reloadStudent(); if(role==='company')await reloadCompany(); if(role==='admin')await reloadAdmin(); render(); scrollTo({top:0,behavior:'smooth'}); };
-  window.setRole = async next => { role=next; page='home'; await refresh(); };
+  window.navigate = async next => { page=next; if(role==='student'&&state.student&&(next==='applications'||next==='saved'||next==='profile'))await reloadStudent(); if(role==='company'&&state.company)await reloadCompany(); if(role==='admin'&&state.admin)await reloadAdmin(); render(); scrollTo({top:0,behavior:'smooth'}); };
+  window.setRole = async next => { if(role!==next)clearRoleState(); role=next; page='home'; await refresh(); };
   window.go = window.navigate;
-  window.openAuth = r => { state.authRole=r; state.authMode=r==='admin'?'login':'login'; role=r; page='home'; render(); };
+  window.openAuth = r => { if(role!==r)clearRoleState(); state.authRole=r; state.authMode='login'; role=r; page='home'; render(); };
   window.setAuthMode = mode => { state.authMode=mode; render(); };
   window.setJobFilter = (key,value) => { state[key]=value; if(key==='query'){const y=window.scrollY;render();document.querySelector('.filters input')?.focus();window.scrollTo(0,y);}else render(); };
   window.submitAuth = async event => { event.preventDefault(); const f=event.currentTarget, values=Object.fromEntries(new FormData(f)), msg=document.querySelector('#auth-message'); msg.textContent='กำลังตรวจสอบ…'; try {
-    if(state.authRole==='company'){ const action=state.authMode==='register'?'register':'login'; const out=await request(action,'POST',values); state.company=out.company; role='company'; await reloadCompany(); }
-    else if(state.authRole==='student'){ const action=state.authMode==='register'?'student-register':'student-login'; await request(action,'POST',values); role='student'; await reloadStudent(true); }
-    else { await request('admin-login','POST',values); role='admin'; await reloadAdmin(); }
+    if(state.authRole==='company'){ const action=state.authMode==='register'?'register':'login'; const out=await request(action,'POST',values); state.student=null;state.savedPosts=[];state.applications=[];state.admin=false;state.adminData=null;state.company=out.company; role='company'; await reloadCompany(); }
+    else if(state.authRole==='student'){ const action=state.authMode==='register'?'student-register':'student-login'; const out=await request(action,'POST',values); state.company=null;state.workspace=null;state.admin=false;state.adminData=null;state.student=out.student;role='student';await reloadStudent(true); }
+    else { await request('admin-login','POST',values); state.student=null;state.company=null;state.workspace=null;state.savedPosts=[];state.applications=[];await reloadAdmin(); role='admin'; }
     page='home'; await reloadPosts(); render(); flash('เข้าสู่ระบบสำเร็จ');
   } catch(e){msg.textContent=e.message;} };
   window.logout = async () => { try{await request('logout','POST',{});}catch{} state.student=null;state.company=null;state.admin=false;state.workspace=null;state.applications=[];state.savedPosts=[];role='student';page='home';await reloadPosts();render();flash('ออกจากระบบแล้ว'); };
