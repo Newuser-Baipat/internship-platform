@@ -51,9 +51,14 @@ async function save(data) {
   await fs.promises.rename(temp, DB);
 }
 async function supabase(endpoint, options = {}) {
+  // Supabase's newer sb_secret_* API keys are opaque API keys, not JWTs.
+  // Send them via apikey only; keep Authorization for legacy JWT service keys.
+  const authHeaders = SUPABASE_KEY.startsWith('sb_secret_')
+    ? {}
+    : { Authorization: `Bearer ${SUPABASE_KEY}` };
   const response = await fetch(`${SUPABASE_URL}${endpoint}`, {
     ...options,
-    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', ...(options.headers || {}) }
+    headers: { apikey: SUPABASE_KEY, ...authHeaders, 'Content-Type': 'application/json', ...(options.headers || {}) }
   });
   if (!response.ok) {
     const error = new Error(`SUPABASE_HTTP_${response.status}`); error.code = 'SUPABASE_UPSTREAM'; throw error;
