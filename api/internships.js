@@ -99,7 +99,10 @@ function companyFor(req, data) {
 const publicPost = p => ({ id: p.id, companyName: p.companyName, title: p.title, category: p.category, location: p.location, workMode: p.workMode, allowance: p.allowance, description: p.description, requirements: p.requirements, openings: p.openings, dueDate: p.dueDate, createdAt: p.createdAt });
 function safeError(error, res) {
   if (error.code === 'SUPABASE_NOT_CONFIGURED') return fail(res, 503, 'STORAGE_NOT_CONFIGURED', 'ยังไม่ได้ตั้งค่า Supabase สำหรับระบบออนไลน์');
-  if (error.code === 'SUPABASE_UPSTREAM') return fail(res, 503, 'STORAGE_UNAVAILABLE', 'ระบบจัดเก็บข้อมูลขัดข้อง กรุณาลองใหม่ภายหลัง');
+  if (error.code === 'SUPABASE_UPSTREAM') {
+    const upstreamStatus = String(error.message || '').match(/SUPABASE_HTTP_(\d{3})/)?.[1] || 'UNKNOWN';
+    return fail(res, 503, `STORAGE_UNAVAILABLE_${upstreamStatus}`, 'ระบบจัดเก็บข้อมูลขัดข้อง กรุณาลองใหม่ภายหลัง');
+  }
   if (error.message === 'TOO_BIG') return fail(res, 413, 'BODY_TOO_LARGE', 'ไฟล์หรือข้อมูลมีขนาดใหญ่เกินไป');
   if (error.message === 'BAD_JSON') return fail(res, 400, 'BAD_JSON', 'ข้อมูลที่ส่งมาไม่ถูกต้อง');
   console.error('[internships] request failed', error.name, String(error.message || '').slice(0, 180));
