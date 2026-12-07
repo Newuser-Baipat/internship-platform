@@ -8,6 +8,11 @@ const ROOT = process.env.INTERNSHIP_DATA_DIR || path.join(__dirname, '..', '.int
 const DB = path.join(ROOT, 'data.json');
 const UPLOADS = path.join(ROOT, 'uploads');
 const MAX_CV_BYTES = 2.5 * 1024 * 1024;
+const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_BUCKET = process.env.INTERNSHIP_STORAGE_BUCKET || 'internship-cvs';
+const remoteConfigured = Boolean(SUPABASE_URL && SUPABASE_KEY);
+const remotePartial = Boolean(SUPABASE_URL || SUPABASE_KEY);
 const send = (res, status, body, headers = {}) => {
   res.statusCode = status;
   res.setHeader('Content-Type', 'application/json; charset=utf-8');
@@ -19,6 +24,13 @@ const fail = (res, status, code, message) => send(res, status, { error: true, co
 const id = () => crypto.randomUUID();
 
 async function load() {
+  if (remotePartial || (process.env.VERCEL && !remoteConfigured)) {
+    const error = new Error('SUPABASE_NOT_CONFIGURED'); error.code = 'SUPABASE_NOT_CONFIGURED'; throw error;
+  }
+  if (remoteConfigured) {
+    const rows = await supabase('/rest/v1/internship_state?select=data&id=eq.singleton');
+    return rows[0]?.data || { companies: [], posts: [], applications: [], sessions: [] };
+  }
   await fs.promises.mkdir(UPLOADS, { recursive: true });
   try { return JSON.parse(await fs.promises.readFile(DB, 'utf8')); }
   catch (error) {
@@ -27,9 +39,39 @@ async function load() {
   }
 }
 async function save(data) {
+  if (remoteConfigured) {
+    await supabase('/rest/v1/internship_state?on_conflict=id', {
+      method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+      body: JSON.stringify({ id: 'singleton', data, updated_at: new Date().toISOString() })
+    });
+    return;
+  }
   const temp = `${DB}.${process.pid}.${crypto.randomBytes(6).toString('hex')}.tmp`;
   await fs.promises.writeFile(temp, JSON.stringify(data), { mode: 0o600 });
   await fs.promises.rename(temp, DB);
+}
+async function supabase(endpoint, options = {}) {
+  const response = await fetch(`${SUPABASE_URL}${endpoint}`, {
+    ...options,
+    headers: { apikey: SUPABASE_KEY, Authorization: `Bearer ${SUPABASE_KEY}`, 'Content-Type': 'application/json', ...(options.headers || {}) }
+  });
+  if (!response.ok) {
+    const error = new Error(`SUPABASE_HTTP_${response.status}`); error.code = 'SUPABASE_UPSTREAM'; throw error;
+  }
+  if (response.status === 204) return null;
+  const type = response.headers.get('content-type') || '';
+  return type.includes('application/json') ? response.json() : Buffer.from(await response.arrayBuffer());
+}
+const storagePath = name => name.split('/').map(encodeURIComponent).join('/');
+async function saveResume(name, file) {
+  if (!remoteConfigured) return fs.promises.writeFile(path.join(UPLOADS, name), file, { mode: 0o600 });
+  await supabase(`/storage/v1/object/${encodeURIComponent(SUPABASE_BUCKET)}/${storagePath(name)}`, {
+    method: 'POST', headers: { 'Content-Type': 'application/pdf', 'x-upsert': 'false' }, body: file
+  });
+}
+async function readResume(name) {
+  if (!remoteConfigured) return fs.promises.readFile(path.join(UPLOADS, name));
+  return supabase(`/storage/v1/object/${encodeURIComponent(SUPABASE_BUCKET)}/${storagePath(name)}`, { method: 'GET', headers: { 'Content-Type': 'application/pdf' } });
 }
 async function body(req) {
   if (req.body && typeof req.body === 'object') return req.body;
@@ -56,6 +98,8 @@ function companyFor(req, data) {
 }
 const publicPost = p => ({ id: p.id, companyName: p.companyName, title: p.title, category: p.category, location: p.location, workMode: p.workMode, allowance: p.allowance, description: p.description, requirements: p.requirements, openings: p.openings, dueDate: p.dueDate, createdAt: p.createdAt });
 function safeError(error, res) {
+  if (error.code === 'SUPABASE_NOT_CONFIGURED') return fail(res, 503, 'STORAGE_NOT_CONFIGURED', 'ยังไม่ได้ตั้งค่า Supabase สำหรับระบบออนไลน์');
+  if (error.code === 'SUPABASE_UPSTREAM') return fail(res, 503, 'STORAGE_UNAVAILABLE', 'ระบบจัดเก็บข้อมูลขัดข้อง กรุณาลองใหม่ภายหลัง');
   if (error.message === 'TOO_BIG') return fail(res, 413, 'BODY_TOO_LARGE', 'ไฟล์หรือข้อมูลมีขนาดใหญ่เกินไป');
   if (error.message === 'BAD_JSON') return fail(res, 400, 'BAD_JSON', 'ข้อมูลที่ส่งมาไม่ถูกต้อง');
   console.error('[internships] request failed', error.name, String(error.message || '').slice(0, 180));
@@ -136,7 +180,7 @@ module.exports = async function internships(req, res) {
       if (!match) return fail(res, 400, 'INVALID_RESUME', 'กรุณาแนบเรซูเม่ไฟล์ PDF');
       const file = Buffer.from(match[1], 'base64');
       if (file.length < 8 || file.length > MAX_CV_BYTES || file.subarray(0, 5).toString() !== '%PDF-') return fail(res, 413, 'INVALID_RESUME', 'ไฟล์ PDF ไม่ถูกต้องหรือใหญ่เกิน 2.5 MB');
-      const resumeId = `${id()}.pdf`; await fs.promises.writeFile(path.join(UPLOADS, resumeId), file, { mode: 0o600 });
+      const resumeId = `${id()}.pdf`; await saveResume(resumeId, file);
       const application = { id: id(), postId: post.id, companyId: post.companyId, name, email, major, year, note: String(b.note || '').trim().slice(0, 2000), portfolioUrl: /^https:\/\//i.test(String(b.portfolioUrl || '')) ? String(b.portfolioUrl).slice(0, 500) : '', resumeFile: resumeId, resumeName: String(b.resumeName || 'resume.pdf').replace(/[\\/\r\n]/g, '_').slice(0, 150), createdAt: new Date().toISOString(), status: 'ใหม่' };
       data.applications.push(application); await save(data); return send(res, 201, { ok: true, applicationId: application.id });
     }
@@ -151,7 +195,7 @@ module.exports = async function internships(req, res) {
       if (!company) return fail(res, 401, 'UNAUTHORIZED', 'กรุณาเข้าสู่ระบบบริษัท');
       const app = data.applications.find(a => a.id === String(req.query?.id || url.searchParams.get('id') || '') && a.companyId === company.id);
       if (!app) return fail(res, 404, 'NOT_FOUND', 'ไม่พบไฟล์เรซูเม่');
-      const file = await fs.promises.readFile(path.join(UPLOADS, app.resumeFile));
+      const file = await readResume(app.resumeFile);
       res.statusCode = 200; res.setHeader('Content-Type', 'application/pdf'); res.setHeader('Cache-Control', 'private, no-store'); res.setHeader('X-Content-Type-Options', 'nosniff'); res.setHeader('Content-Disposition', `inline; filename="resume.pdf"; filename*=UTF-8''${encodeURIComponent(app.resumeName)}`); return res.end(file);
     }
     return fail(res, 405, 'METHOD_OR_ACTION', 'ไม่รองรับคำขอนี้');
