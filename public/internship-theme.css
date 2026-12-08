@@ -1,0 +1,173 @@
+/* A calmer, more legible visual system for ฝึกดี. */
+:root {
+  color-scheme: light;
+  --ink: #20243a;
+  --muted: #737c91;
+  --line: #e8e7ed;
+  --purple: #6253d9;
+  --lav: #f0edff;
+  --mint: #17866f;
+  --bg: #f7f6fa;
+  --shadow: 0 12px 34px rgba(38, 35, 75, .055);
+  --r: 20px;
+}
+
+body { background: var(--bg); color: var(--ink); font-size: 15px; line-height: 1.6; }
+button, input, select, textarea { font-size: inherit; }
+button { transition: background-color .18s ease, border-color .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid #aaa0ff; outline-offset: 2px; }
+
+.layout { grid-template-columns: 264px minmax(0, 1fr); }
+.side { padding: 28px 18px 20px; background: #fff; border-right-color: #eceaf1; }
+.brand { padding: 0 10px 30px; gap: 13px; }
+.logo { width: 46px; height: 46px; border-radius: 16px; font-size: 23px; }
+.brand strong { font-size: 21px; letter-spacing: -.4px; }
+.brand small { margin-top: 2px; font-size: 11px; }
+.section { padding: 12px 12px 9px; color: #9298a9; font-size: 10px; letter-spacing: .09em; }
+.nav { gap: 5px; }
+.nav button { min-height: 45px; padding: 10px 13px; gap: 12px; border-radius: 13px; font-size: 13px; color: #646d82; }
+.nav button:hover { background: #f7f5ff; }
+.nav button.active { background: var(--lav); color: var(--purple); }
+.ico { width: 21px; font-size: 17px; }
+.count { font-size: 10px; }
+.help { padding: 16px; border: 1px solid #eeebfa; background: linear-gradient(140deg, #f4f1ff, #f3faf9); }
+.help b { font-size: 12px; }
+.help p { font-size: 10px; line-height: 1.6; }
+.help button { padding: 8px 11px; font-size: 10px; }
+.user { gap: 11px; padding: 16px 7px 0; }
+.avatar { width: 40px; height: 40px; border-radius: 14px; }
+.user b { max-width: 155px; font-size: 12px; }
+.user small { font-size: 10px; }
+
+.top { height: 76px; padding: 0 clamp(20px, 3vw, 46px); background: rgba(255,255,255,.92); }
+.crumb { font-size: 12px; }
+.tools { gap: 11px; }
+.search { width: 225px; padding: 11px 14px; border-radius: 13px; font-size: 12px; background: #fbfbfd; }
+.iconbtn { width: 40px; height: 40px; border-radius: 13px; }
+.role { padding: 4px; border-radius: 13px; }
+.role button { padding: 8px 12px; border-radius: 9px; font-size: 11px; }
+.role button.on { background: #292b45; }
+.content { max-width: 1360px; padding: clamp(26px, 3vw, 44px) clamp(20px, 3vw, 46px) 60px; }
+.welcome, .pagehead { margin-bottom: 25px; gap: 18px; }
+.eyebrow { font-size: 11px; letter-spacing: .07em; }
+.welcome h1, .pagehead h1 { margin: 5px 0 4px; font-size: clamp(25px, 2.3vw, 32px); line-height: 1.35; letter-spacing: -.7px; }
+.welcome p, .desc { color: var(--muted); font-size: 13px; line-height: 1.65; }
+.actions { gap: 9px; margin-top: 9px; }
+.btn { min-height: 42px; padding: 10px 16px; border-radius: 12px; font-size: 12px; }
+.btn:hover { transform: translateY(-1px); }
+.primary { background: var(--purple); box-shadow: 0 7px 16px rgba(98,83,217,.18); }
+.primary:hover { background: #5243c8; box-shadow: 0 9px 20px rgba(98,83,217,.24); }
+.secondary { border-color: #e5e4eb; color: #4e566b; }
+.secondary:hover { border-color: #cbc5fa; background: #fbfaff; color: var(--purple); }
+
+.stats { gap: 14px; margin-bottom: 24px; }
+.stat { min-height: 84px; padding: 17px; gap: 13px; border-color: #eeedf2; border-radius: 18px; }
+.stat i { width: 42px; height: 42px; border-radius: 14px; color: var(--purple); }
+.stat b { font-size: 21px; }
+.stat small { font-size: 11px; line-height: 1.4; }
+.panel, .job, .shortcut { border-color: #eeedf2; border-radius: var(--r); }
+.panel { padding: 22px 23px; margin-bottom: 18px; }
+.panelhead { margin-bottom: 16px; gap: 12px; }
+.panelhead h3 { font-size: 17px; }
+.panelhead p { font-size: 11px; }
+.link { font-size: 12px; }
+.joblist { gap: 11px; }
+.job { padding: 16px; border-radius: 16px; }
+.job:hover { border-color: #d9d3fb; box-shadow: 0 9px 22px rgba(43,39,91,.07); }
+.companylogo { width: 46px; height: 46px; border-radius: 14px; color: var(--purple); background: #f7f5ff; }
+.job h4 { font-size: 14px; line-height: 1.5; }
+.sub { color: var(--muted); font-size: 11px; line-height: 1.55; }
+.jobmeta { gap: 7px; margin-top: 9px; }
+.tag { padding: 4px 8px; border-radius: 8px; font-size: 10px; }
+.tail { gap: 10px; }
+.tail .btn { white-space: nowrap; }
+.filters { gap: 10px; margin: 15px 0 8px; }
+.filters input, .filters select { min-height: 44px; padding: 10px 13px; border-color: #e5e4eb; border-radius: 12px; font-size: 12px; }
+.result { margin: 12px 0; font-size: 12px; }
+.listing { gap: 14px; }
+.listing .job { min-height: 116px; }
+.status { display: inline-flex; align-items: center; min-height: 26px; padding: 4px 10px; border-radius: 99px; font-size: 10px; font-weight: 700; }
+.table th { padding: 12px; font-size: 10px; white-space: nowrap; }
+.table td { padding: 13px 12px; border-color: #f0eff3; font-size: 12px; }
+.empty { padding: 30px 20px; font-size: 13px; }
+.emptycallout { padding: 17px 18px; border: 1px solid #eeebfa; background: #f8f7ff; font-size: 12px; line-height: 1.65; }
+
+.formgrid { gap: 17px; }
+.field { gap: 7px; color: #4e566b; font-size: 12px; font-weight: 600; }
+.field input, .field select, .field textarea { min-height: 45px; padding: 11px 13px; border-color: #e5e4eb; border-radius: 12px; color: var(--ink); font-size: 13px; font-weight: 400; }
+.field textarea { min-height: 112px; line-height: 1.65; }
+.field input::placeholder, .field textarea::placeholder, .filters input::placeholder { color: #a1a6b4; }
+.authbox { max-width: 690px; padding: clamp(22px, 3vw, 36px); }
+.authbox:before { content: 'ฝึกดี'; display: block; margin: -3px 0 20px; color: var(--purple); font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+.authswitch { gap: 9px; margin-bottom: 17px; }
+.authswitch button { min-height: 40px; padding: 9px 14px; border-radius: 11px; font-size: 12px; }
+.authswitch button.active { background: var(--lav); color: var(--purple); border-color: #d9d3fb; font-weight: 700; }
+.errorline, .successline { font-size: 12px; }
+.companyjob { padding: 17px; border-color: #eeedf2; border-radius: 16px; }
+.companyjobhead b, .applicant b { font-size: 14px; }
+.companyjob .sub, .applicant p { font-size: 11px; }
+.applicant { gap: 16px; padding: 16px 0; }
+.applicantactions { gap: 9px; }
+.applicantactions select { min-height: 40px; border-color: #e5e4eb; border-radius: 10px; padding: 8px 10px; font-size: 11px; }
+.filehint { display: block; margin-top: 4px; font-size: 10px; }
+.profile-photo { width: 86px; height: 86px; border-radius: 24px; }
+.jobdetail { font-size: 13px; line-height: 1.8; }
+.toast { bottom: 28px; padding: 12px 17px; border-radius: 13px; font-size: 12px; }
+
+@media (max-width: 1050px) {
+  .layout { grid-template-columns: 224px minmax(0,1fr); }
+  .content { padding: 25px 24px 48px; }
+  .top { padding: 0 24px; }
+}
+@media (max-width: 760px) {
+  .layout { display: block; }
+  .side { padding: 6px 5px calc(7px + env(safe-area-inset-bottom)); }
+  .nav button { min-width: 54px; min-height: 54px; gap: 3px; padding: 6px 4px; font-size: 9px; }
+  .ico { font-size: 17px; }
+  .main { padding-bottom: 72px; }
+  .top { height: 62px; padding: 0 13px; }
+  .crumb { max-width: 36vw; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10px; }
+  .tools { gap: 5px; }
+  .search { width: 37px; height: 38px; padding: 8px; font-size: 0; }
+  .iconbtn { width: 36px; height: 36px; }
+  .role { gap: 1px; }
+  .role button { padding: 7px 7px; font-size: 9px; }
+  .content { padding: 22px 15px 34px; }
+  .welcome, .pagehead { display: block; margin-bottom: 19px; }
+  .welcome h1, .pagehead h1 { font-size: 24px; }
+  .welcome p, .desc { font-size: 12px; }
+  .actions { flex-wrap: wrap; margin: 13px 0 0; }
+  .btn { min-height: 40px; padding: 9px 13px; font-size: 11px; }
+  .stats { gap: 8px; margin-bottom: 16px; }
+  .stat { min-height: 72px; padding: 11px; gap: 8px; }
+  .stat i { width: 34px; height: 34px; border-radius: 12px; font-size: 13px; }
+  .stat b { font-size: 17px; }
+  .stat small { font-size: 9px; }
+  .panel { padding: 17px 15px; margin-bottom: 14px; }
+  .panelhead h3 { font-size: 15px; }
+  .listing { grid-template-columns: 1fr; gap: 10px; }
+  .job { grid-template-columns: 38px minmax(0,1fr); gap: 10px; padding: 12px; }
+  .companylogo { width: 38px; height: 38px; }
+  .tail { grid-column: 2; flex-direction: row; align-items: center; justify-content: flex-start; flex-wrap: wrap; }
+  .tail .btn { min-height: 36px; }
+  .job h4 { font-size: 13px; }
+  .sub { font-size: 10px; }
+  .tag { font-size: 9px; }
+  .filters { flex-wrap: wrap; }
+  .filters input { flex-basis: 100%; }
+  .filters select { flex: 1; min-width: 0; }
+  .formgrid { grid-template-columns: 1fr; gap: 14px; }
+  .field.full { grid-column: auto; }
+  .applicant { grid-template-columns: 1fr; }
+  .applicantactions { justify-content: flex-start; }
+  .publicjob { align-items: flex-start; flex-wrap: wrap; }
+  .publicjob .btn { margin-left: 48px; }
+  .authbox { max-width: none; }
+  .table th, .table td { padding: 10px 9px; }
+}
+@media (max-width: 380px) {
+  .role button { padding: 6px 5px; font-size: 8px; }
+  .crumb { max-width: 29vw; }
+  .nav button { min-width: 47px; font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
