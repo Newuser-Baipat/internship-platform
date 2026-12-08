@@ -1,4 +1,4 @@
-/* A calmer, more legible visual system for ฝึกดี. */
+/* A calmer, more legible visual system for internship. */
 :root {
   color-scheme: light;
   --ink: #20243a;
@@ -98,7 +98,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .field textarea { min-height: 112px; line-height: 1.65; }
 .field input::placeholder, .field textarea::placeholder, .filters input::placeholder { color: #a1a6b4; }
 .authbox { max-width: 690px; padding: clamp(22px, 3vw, 36px); }
-.authbox:before { content: 'ฝึกดี'; display: block; margin: -3px 0 20px; color: var(--purple); font-size: 13px; font-weight: 800; letter-spacing: .04em; }
+.authbox:before { content: 'internship'; display: block; margin: -3px 0 20px; color: var(--purple); font-size: 13px; font-weight: 800; letter-spacing: .04em; }
 .authswitch { gap: 9px; margin-bottom: 17px; }
 .authswitch button { min-height: 40px; padding: 9px 14px; border-radius: 11px; font-size: 12px; }
 .authswitch button.active { background: var(--lav); color: var(--purple); border-color: #d9d3fb; font-weight: 700; }
