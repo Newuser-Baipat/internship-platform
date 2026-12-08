@@ -8,7 +8,8 @@ const os = require('node:os');
 const path = require('node:path');
 const zlib = require('node:zlib');
 
-const { createAppServer } = require('../server');
+const serverHandler = require('../server');
+const { createAppServer } = serverHandler;
 
 function rawGet(urlOrOptions, headers = {}) {
   return new Promise((resolve, reject) => {
@@ -86,6 +87,22 @@ test('internship-platform end-to-end API, static caching, compression, and legac
     if (prevAdminEmail === undefined) delete process.env.INTERNSHIP_ADMIN_EMAIL; else process.env.INTERNSHIP_ADMIN_EMAIL = prevAdminEmail;
     if (prevAdminPassword === undefined) delete process.env.INTERNSHIP_ADMIN_PASSWORD; else process.env.INTERNSHIP_ADMIN_PASSWORD = prevAdminPassword;
     await fs.promises.rm(tmpDir, { recursive: true, force: true });
+  });
+
+  await t.test('server default export works as a direct serverless handler (Vercel entrypoint)', async () => {
+    assert.equal(typeof serverHandler, 'function');
+    const chunks = [];
+    const headers = {};
+    const mockReq = { url: '/', method: 'GET', headers: {} };
+    const mockRes = {
+      statusCode: 200,
+      setHeader(k, v) { headers[k.toLowerCase()] = v; },
+      getHeader(k) { return headers[k.toLowerCase()]; },
+      end(data) { if (data) chunks.push(Buffer.isBuffer(data) ? data : Buffer.from(String(data))); }
+    };
+    await serverHandler(mockReq, mockRes);
+    assert.equal(mockRes.statusCode, 200);
+    assert.ok(Buffer.concat(chunks).toString('utf8').includes('internship'));
   });
 
   await t.test('static assets support gzip, ETag 304, and safe path handling', async () => {
